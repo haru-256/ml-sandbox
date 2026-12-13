@@ -1039,11 +1039,12 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 lint = [
-    { name = "mypy", specifier = "~=2.3.0" },
-    { name = "ruff", specifier = "~=0.16.0" },
+    { name = "mypy", specifier = "~=2.4.1" },
+    { name = "ruff", specifier = "~=0.17.6" },
+    { name = "ty", specifier = "~=1.4.0" },
 ]
 test = [
-    { name = "pytest", specifier = "~=9.1.1" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-console-scripts", specifier = "~=1.4.1" },
     { name = "pytest-mock", specifier = "~=3.15" },
 ]
