@@ -215,20 +215,20 @@ def create_bipartite_graph(
     reverse_edge_index = edge_index.flip([0])
     reverse_edge_attr = edge_attr
     data = HeteroData(
-        {  # type: ignore
+        {
             "user": {"x": user_index.unsqueeze(-1), "user_index": user_index},
             "item": {
                 "x": item_index.unsqueeze(-1),
                 "item_index": item_index,
                 "category_index": category_index,
             },
-            ("user", "rates", "item"): {
+            "user__rates__item": {
                 "edge_index": edge_index,
                 "edge_attr": edge_attr,
                 "edge_label_index": edge_label_index,
                 "edge_label_attr": edge_label_attr,
             },
-            ("item", "rated_by", "user"): {
+            "item__rated_by__user": {
                 "edge_index": reverse_edge_index,
                 "edge_attr": reverse_edge_attr,
             },

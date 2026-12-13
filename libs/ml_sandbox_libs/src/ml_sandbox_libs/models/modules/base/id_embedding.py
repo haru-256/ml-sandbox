@@ -5,7 +5,7 @@ from torch import nn
 class IdEmbedding(nn.Module):
     """Embedding layer for IDs."""
 
-    def __init__(self, num_ids: int, embedding_dim: int, padding_idx: int | None):
+    def __init__(self, num_ids: int, embedding_dim: int, padding_idx: int | None) -> None:
         """Initialize the ID embedding layer.
 
         Args:

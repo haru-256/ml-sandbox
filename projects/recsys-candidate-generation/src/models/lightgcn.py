@@ -1,7 +1,7 @@
 from typing import Any, override
 
 import torch
-from lightning.pytorch.utilities.types import OptimizerLRSchedulerConfig
+from lightning.pytorch.utilities.types import LRSchedulerTypeUnion, OptimizerLRSchedulerConfig
 from ml_sandbox_libs.data.amazon_reviews_dataset import (
     AmazonReviewsBipartiteGraphBatch,
     SpecialItemIndex,
@@ -123,7 +123,11 @@ class LightGCN(CandidateGenerationModelBase):
             out_dim,
             padding_idx=SpecialItemIndex.PAD,
         )
-        self.convs = nn.ModuleList([LGConv(normalize=True) for _ in range(num_layers)])
+        # PyG exposes edge_update as abstract even though LGConv is concrete at runtime.
+        self.convs = nn.ModuleList(
+            LGConv(normalize=True)  # ty: ignore[abstract-class-instantiation]
+            for _ in range(num_layers)
+        )
 
     def compute_embeddings(
         self,
@@ -465,7 +469,9 @@ class LightGCNModule(BaseModule):
         return self.optimizer.configure_optimizers(self.model.parameters())
 
     @override
-    def lr_scheduler_step(self, scheduler: CosineLRScheduler, metric: Any | None) -> None:  # type: ignore
+    def lr_scheduler_step(
+        self, scheduler: LRSchedulerTypeUnion | CosineLRScheduler, metric: Any | None
+    ) -> None:
         """Advance the learning-rate scheduler.
 
         Args:

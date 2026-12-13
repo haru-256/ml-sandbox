@@ -21,32 +21,23 @@ dependencies = [
 [dependency-groups]
 dev = ["notebook~=7.6.1", "ipywidgets>=8.1.8", "tqdm~=4.70.0"]
 test = ["pytest~=9.2.0", "pytest-mock~=3.17.0", "deepdiff~=9.2.1"]
-lint = ["ruff~=0.17.6", "mypy~=2.4.1"]
+lint = ["ruff~=0.17.6", "ty~=1.4.0"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["E", "F", "UP", "B", "SIM", "I", "ARG", "RUF"]
+extend-select = ["E", "F", "UP", "B", "SIM", "I", "ARG", "RUF", "ANN0", "ANN2", "PGH003"]
 ignore = ["E501"]
 
-[tool.mypy]
-python_version = "3.12"
-mypy_path = "."
-exclude = [".venv"]
-disable_error_code = ["import-untyped", "assignment", "unused-ignore", "attr-defined"]
-
-follow_imports = "silent"
-warn_redundant_casts = true
-warn_unused_ignores = true
-disallow_any_generics = true
-no_implicit_reexport = true
-disallow_untyped_defs = true
-
-[[tool.mypy.overrides]]
-module = ["torch.*", "deepdiff.*", "datasets.*", ".*", "timm"]
-ignore_missing_imports = true
+[tool.ty.rules]
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
+blanket-ignore-comment = "error"
 
 [tool.pytest.ini_options]
 markers = [

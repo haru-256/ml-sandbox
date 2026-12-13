@@ -48,7 +48,8 @@
 - 共通 target（`make/python.mk` 経由で全 package が利用可能）:
     - `make install`: 依存関係のセットアップ（package 固有の定義による）
     - `make fmt`: formatter の適用（`ruff check --fix` + `ruff format`）
-    - `make lint`: `ruff check` と `mypy` の実行
+    - `make lint`: `ruff check` と `ty check` の実行
+    - `make typecheck`: 型チェックのみ実行。Ruff と ty は各 package の lint グループで管理します。
     - `make test`: `pytest` の実行
     - `make lock`: `uv lock` の実行
     - `make clean-cache`: cache 削除

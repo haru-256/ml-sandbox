@@ -39,7 +39,7 @@ class TestLRSchedulerParams:
             cycle_limit=1,
         )
         with pytest.raises(FrozenInstanceError):
-            params.step_unit = "step"  # type: ignore[misc]
+            params.step_unit = "step"  # ty: ignore[invalid-assignment]
 
     def test_equality(self) -> None:
         """Test equality comparison."""
@@ -88,4 +88,4 @@ class TestOptimizerParams:
         """Test that OptimizerParams is frozen (immutable)."""
         params = OptimizerParams(lr=1e-3, weight_decay=0.01, lr_scheduler=self._make_lr_params())
         with pytest.raises(FrozenInstanceError):
-            params.lr = 1e-4  # type: ignore[misc]
+            params.lr = 1e-4  # ty: ignore[invalid-assignment]

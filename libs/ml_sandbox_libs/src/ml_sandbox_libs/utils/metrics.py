@@ -188,6 +188,9 @@ class MRR(Metric):
     in the top-k predictions across all batches.
     """
 
+    total: torch.Tensor
+    count: torch.Tensor
+
     def __init__(self, top_k: int = 10) -> None:
         """Initialize MRR metric.
 
@@ -216,8 +219,8 @@ class MRR(Metric):
         batch_mrr_sum = mrr(score, target, self.top_k, reduction="sum", indices=indices)
         batch_size = score.size(0)
 
-        self.total = self.total + batch_mrr_sum  # type: ignore[assignment,has-type]
-        self.count = self.count + batch_size  # type: ignore[assignment,has-type]
+        self.total = self.total + batch_mrr_sum
+        self.count = self.count + batch_size
 
     @override
     def compute(self) -> torch.Tensor:
@@ -226,7 +229,7 @@ class MRR(Metric):
         Returns:
             Mean reciprocal rank across all batches
         """
-        return self.total / self.count  # type: ignore[return-value,operator]
+        return self.total / self.count
 
 
 class HitRate(Metric):
@@ -235,6 +238,9 @@ class HitRate(Metric):
     Calculates the proportion of queries where at least one relevant item
     appears in the top-k predictions across all batches.
     """
+
+    total: torch.Tensor
+    count: torch.Tensor
 
     def __init__(self, top_k: int = 10) -> None:
         """Initialize HitRate metric.
@@ -264,8 +270,8 @@ class HitRate(Metric):
         batch_hit_rate_sum = hit_rate(score, target, self.top_k, reduction="sum", indices=indices)
         batch_size = score.size(0)
 
-        self.total = self.total + batch_hit_rate_sum  # type: ignore[assignment,has-type]
-        self.count = self.count + batch_size  # type: ignore[assignment,has-type]
+        self.total = self.total + batch_hit_rate_sum
+        self.count = self.count + batch_size
 
     @override
     def compute(self) -> torch.Tensor:
@@ -274,7 +280,7 @@ class HitRate(Metric):
         Returns:
             Hit rate across all batches
         """
-        return self.total / self.count  # type: ignore[return-value,operator]
+        return self.total / self.count
 
 
 class NDCG(Metric):
@@ -282,6 +288,9 @@ class NDCG(Metric):
 
     Calculates the NDCG at k across all batches.
     """
+
+    total: torch.Tensor
+    count: torch.Tensor
 
     def __init__(self, top_k: int = 10) -> None:
         """Initialize NDCG metric.
@@ -311,8 +320,8 @@ class NDCG(Metric):
         batch_ndcg_sum = ndcg(score, target, self.top_k, reduction="sum", indices=indices)
         batch_size = score.size(0)
 
-        self.total = self.total + batch_ndcg_sum  # type: ignore[assignment,has-type]
-        self.count = self.count + batch_size  # type: ignore[assignment,has-type]
+        self.total = self.total + batch_ndcg_sum
+        self.count = self.count + batch_size
 
     @override
     def compute(self) -> torch.Tensor:
@@ -321,7 +330,7 @@ class NDCG(Metric):
         Returns:
             NDCG across all batches
         """
-        return self.total / self.count  # type: ignore[return-value,operator]
+        return self.total / self.count
 
 
 class RetrievalMetrics(nn.Module):
