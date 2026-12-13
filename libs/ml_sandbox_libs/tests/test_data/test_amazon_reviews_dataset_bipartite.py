@@ -318,7 +318,7 @@ def test_create_bipartite_graph_rejects_invalid_split(mocker: MockerFixture) -> 
 
     with pytest.raises(ValueError, match="Invalid split"):
         create_bipartite_graph(
-            split="oops",  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+            split="oops",  # ty: ignore[invalid-argument-type]
             all_df=all_df,
             user2index=user2index,
             item2index=item2index,

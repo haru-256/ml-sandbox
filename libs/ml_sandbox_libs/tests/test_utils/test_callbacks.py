@@ -29,7 +29,7 @@ class TestCustomModelCheckpoint:
 
     def test_invalid_mode(self) -> None:
         with pytest.raises(ValueError, match="mode should be 'min' or 'max'"):
-            CustomModelCheckpoint(monitor="val_loss", mode="invalid")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+            CustomModelCheckpoint(monitor="val_loss", mode="invalid")  # ty: ignore[invalid-argument-type]
 
     def test_best_model_properties_before_setting(self) -> None:
         callback = _custom_model_checkpoint_factory(mode="min")

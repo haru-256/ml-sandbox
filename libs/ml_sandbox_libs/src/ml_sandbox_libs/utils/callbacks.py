@@ -59,7 +59,7 @@ class CustomModelCheckpoint(Checkpoint):
         # from: lightning.pytorch.callbacks.model_checkpoint::ModelCheckpoint::_should_skip_saving_checkpoints
         return (
             # Lightning sets this attribute dynamically during Trainer setup.
-            bool(trainer.fast_dev_run)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+            bool(trainer.fast_dev_run)  # ty: ignore[missing-attribute]
             or trainer.state.fn != TrainerFn.FITTING
             or trainer.sanity_checking
         )
