@@ -225,7 +225,7 @@ make test
 
 - `make install`: 依存関係のセットアップ
 - `make fmt`: formatter の適用
-- `make lint`: `ruff` / `mypy`
+- `make lint`: `ruff` / `ty`
 - `make test`: `pytest`
 
 ## shared library としての運用方針

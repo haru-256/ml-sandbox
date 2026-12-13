@@ -106,7 +106,7 @@ def test_behavior_encoder_supports_mean_and_attention_modes() -> None:
 
 def test_behavior_encoder_rejects_unknown_type() -> None:
     with pytest.raises(ValueError, match="behavior encoder type must be 'mean' or 'din_attention'"):
-        BehaviorEncoder(input_dims=2, encoder_type="unsupported")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+        BehaviorEncoder(input_dims=2, encoder_type="unsupported")  # ty: ignore[invalid-argument-type]
 
 
 def test_pointwise_feed_forward_preserves_shape_and_gradients() -> None:

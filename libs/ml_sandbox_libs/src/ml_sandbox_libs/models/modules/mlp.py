@@ -34,7 +34,7 @@ class MLP(nn.Module):
             _hidden_activation: Sequence[ActivationType | None] = hidden_activation
         else:
             # ActivationType is a StrEnum, so it also satisfies Sequence[str].
-            activation = cast(ActivationType | None, hidden_activation)  # type: ignore[redundant-cast]
+            activation = cast(ActivationType | None, hidden_activation)
             _hidden_activation = [activation] * len(hidden_features_list)
 
         if isinstance(hidden_activation_kwargs, Sequence) and not isinstance(

@@ -1,21 +1,23 @@
 HAS_CUDA := $(shell command -v nvcc 2> /dev/null && echo 1 || echo 0)
 
-.PHONY: lint fmt test clean-cache lock
+.PHONY: lint typecheck fmt test clean-cache lock
 
-lint: ## Run linter
-	uv run ruff check .
-	uv run mypy .
-	uv run ty check .
+lint: ## Run Ruff and ty
+	uv run --group lint ruff check .
+	$(MAKE) typecheck
+
+typecheck: ## Check types with ty
+	uv run --group lint ty check .
 
 fmt: ## Run formatter
-	uv run ruff check --fix .
-	uv run ruff format .
+	uv run --group lint ruff check --fix .
+	uv run --group lint ruff format .
 
 test: ## Run tests
 	uv run pytest . -v
 
 clean-cache: ## Remove cache files
-	rm -rf .mypy_cache .pytest_cache .ruff_cache
+	rm -rf .pytest_cache .ruff_cache
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 
 lock: ## Lock dependencies

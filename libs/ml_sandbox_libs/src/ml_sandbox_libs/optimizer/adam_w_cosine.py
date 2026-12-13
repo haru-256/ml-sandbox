@@ -44,7 +44,7 @@ class AdamWCosine:
         )
         lr_scheduler_config: LRSchedulerConfigType = {
             # Lightning accepts timm schedulers through the custom lr_scheduler_step hook.
-            "scheduler": lr_scheduler_params,  # type: ignore[typeddict-item]  # ty: ignore[invalid-argument-type]
+            "scheduler": lr_scheduler_params,  # ty: ignore[invalid-argument-type]
             "interval": self.lr_scheduler_params.step_unit,
             "frequency": self.lr_scheduler_params.frequency,
             "monitor": None,

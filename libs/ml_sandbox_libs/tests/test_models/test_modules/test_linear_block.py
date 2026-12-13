@@ -38,7 +38,7 @@ def test_build_normalization_returns_expected_module(
 
 def test_build_normalization_rejects_unknown_type() -> None:
     with pytest.raises(ValueError, match="Unknown normalization type"):
-        build_normalization("invalid", 8)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+        build_normalization("invalid", 8)  # ty: ignore[invalid-argument-type]
 
 
 def test_build_activation_returns_expected_module() -> None:
