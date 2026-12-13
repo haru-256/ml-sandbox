@@ -52,7 +52,7 @@ class BCE(nn.Module):
 class gBCE(nn.Module):
     """Calibrated BCE loss used by gSASRec-style models."""
 
-    def __init__(self, neg_sample_size: int, num_items: int, t: float, eps: float = 1e-10):
+    def __init__(self, neg_sample_size: int, num_items: int, t: float, eps: float = 1e-10) -> None:
         """Initialize generalized BCE loss.
 
         Args:

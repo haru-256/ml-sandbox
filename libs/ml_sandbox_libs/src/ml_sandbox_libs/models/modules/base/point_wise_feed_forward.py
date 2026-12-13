@@ -14,7 +14,7 @@ class PointwiseFeedForward(nn.Module):
         hidden_dropout_prob: Dropout probability applied after the second linear layer.
     """
 
-    def __init__(self, out_dim: int, intermediate_size: int, hidden_dropout_prob: float):
+    def __init__(self, out_dim: int, intermediate_size: int, hidden_dropout_prob: float) -> None:
         super().__init__()
         self.linear_1 = nn.Linear(out_dim, intermediate_size)
         self.linear_2 = nn.Linear(intermediate_size, out_dim)

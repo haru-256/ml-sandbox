@@ -42,7 +42,7 @@ class TransformerForSequenceClassification(L.LightningModule):
         num_labels: int,
         cls_token_pos: int = 0,
         learning_rate: float = 1e-3,
-    ):
+    ) -> None:
         """Transformer model for sequence classification
 
         Args:

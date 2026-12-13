@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 import torch
 from torch import nn
@@ -33,7 +33,9 @@ class MLP(nn.Module):
         if isinstance(hidden_activation, Sequence) and not isinstance(hidden_activation, str):
             _hidden_activation: Sequence[ActivationType | None] = hidden_activation
         else:
-            _hidden_activation = [hidden_activation] * len(hidden_features_list)
+            # ActivationType is a StrEnum, so it also satisfies Sequence[str].
+            activation = cast(ActivationType | None, hidden_activation)
+            _hidden_activation = [activation] * len(hidden_features_list)
 
         if isinstance(hidden_activation_kwargs, Sequence) and not isinstance(
             hidden_activation_kwargs, dict

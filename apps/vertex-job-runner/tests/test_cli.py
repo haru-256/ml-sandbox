@@ -89,6 +89,7 @@ def test_run_custom_training_job_passes_wandb_api_key_without_gcs_env(
         "EXPERIMENT_NAME": "test-experiment",
         "WANDB_API_KEY": "secret-wandb-key",
     }
+    assert run_kwargs["args"] == ["model=SASRec"]
     assert "GCS_URI" not in run_kwargs["environment_variables"]
 
 
@@ -96,7 +97,7 @@ def test_run_custom_training_job_omits_wandb_api_key_when_unset(
     mocker: MockerFixture,
 ) -> None:
     """Test that WANDB_API_KEY is omitted from container env vars when not configured."""
-    settings = make_settings()
+    settings = make_settings(args=None)
     mock_job = mocker.MagicMock()
     mock_job.resource_name = "projects/test/locations/us-central1/trainingPipelines/456"
 
@@ -107,6 +108,7 @@ def test_run_custom_training_job_omits_wandb_api_key_when_unset(
     _, ctor_kwargs = mock_cls.call_args
     assert ctor_kwargs["staging_bucket"] == "gs://test-bucket/vertex/"
     _, run_kwargs = mock_job.run.call_args
+    assert run_kwargs["args"] is None
     assert run_kwargs["base_output_dir"] == "gs://test-bucket/vertex/"
     assert run_kwargs["environment_variables"] == {
         "PROJECT": "test-project",

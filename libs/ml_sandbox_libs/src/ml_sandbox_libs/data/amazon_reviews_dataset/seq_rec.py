@@ -316,7 +316,7 @@ class AmazonReviewsSeqRecDataset(Dataset[AmazonReviewsSeqRecItem]):
         neg_sample_size: int,
         max_seq_len: int,
         seed: int = 1026,
-    ):
+    ) -> None:
         """Amazon Reviews dataset for sequential recommendation
 
         Args:
@@ -379,16 +379,16 @@ class AmazonReviewsSeqRecDataset(Dataset[AmazonReviewsSeqRecItem]):
         else:
             return F.pad(seq, (max_seq_len - len(seq), 0))
 
-    def __getitem__(self, idx: int) -> AmazonReviewsSeqRecItem:
+    def __getitem__(self, index: int) -> AmazonReviewsSeqRecItem:
         """Get item
 
         Args:
-            idx: index
+            index: Row index.
 
         Returns:
             AmazonReviewsDatasetItem
         """
-        row = self.df.row(idx, named=True)
+        row = self.df.row(index, named=True)
         user_index = torch.tensor(row["user_index"], dtype=torch.long)
         item_history = torch.tensor(row["history_index"], dtype=torch.long)
         category_history = torch.tensor(row["history_category_index"], dtype=torch.long)
@@ -440,7 +440,7 @@ class AmazonReviewsSeqRecDataModule(L.LightningDataModule):
         sampling_val_test: bool = False,
         eval_negative_sample_size: int = 100,
         filter_no_history: bool = True,
-    ):
+    ) -> None:
         """Amazon Reviews Data Module for Sequential Recommendation
 
         Args:

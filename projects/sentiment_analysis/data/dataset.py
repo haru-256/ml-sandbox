@@ -9,7 +9,7 @@ import lightning as L
 import polars as pl
 import spacy
 import torch
-from spacy.language import Language  # type: ignore
+from spacy.language import Language
 from torch.utils.data import DataLoader, Dataset
 
 logger = logging.getLogger(__name__)
@@ -93,6 +93,7 @@ def preprocess_dataset(
     logger.info("Normalizing the dataset")
     train_dataset = dataset_dict["train"]
     train_df = pl.from_pandas(train_dataset.to_pandas())
+    assert isinstance(train_df, pl.DataFrame)
     train_df = train_df.with_columns(
         pl.col("text")
         .map_elements(preprocess_fn, return_dtype=pl.List(pl.String))
@@ -100,6 +101,7 @@ def preprocess_dataset(
     )
     test_dataset = dataset_dict["test"]
     test_df = pl.from_pandas(test_dataset.to_pandas())
+    assert isinstance(test_df, pl.DataFrame)
     test_df = test_df.with_columns(
         pl.col("text")
         .map_elements(preprocess_fn, return_dtype=pl.List(pl.String))
@@ -152,8 +154,8 @@ class IMDbDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
     def __len__(self) -> int:
         return len(self.df)
 
-    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
-        row = self.df.row(idx, named=True)
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
+        row = self.df.row(index, named=True)
         input_seq = torch.tensor(row["input_seq"], dtype=torch.long)
         label = torch.tensor(row["label"], dtype=torch.float32)
         return input_seq, label

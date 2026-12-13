@@ -1,6 +1,6 @@
 ---
 name: python-project-workflow
-description: "Use when: このリポジトリの Python package で作業し、package root での `make install` / `make fmt` / `make lint` / `make test` の順序、`uv` 前提の実行方法、Google style docstring、`ruff` / `mypy` / `pytest` failure の直し方を確認したい。"
+description: "Use when: このリポジトリの Python package で作業し、package root での `make install` / `make fmt` / `make lint` / `make test` の順序、`uv` 前提の実行方法、Google style docstring、`ruff` / `ty` / `pytest` failure の直し方を確認したい。"
 ---
 
 # Python Project Workflow
@@ -51,7 +51,7 @@ model 設計や shared module 切り出しが主題なら、`recsys-model-workfl
 ## 失敗時の進め方
 
 - `ruff` error は対象 file のみを直す
-- `mypy` error は `type: ignore` の追加ではなく、まず型の整合を直す
+- `ty` error は `type: ignore` の追加ではなく、まず型の整合を直す。必要な場合は該当行に `# ty: ignore[ルール名]` を指定する
 - test failure は root cause を直す
 - unrelated failure はむやみに触らず、変更と関係する範囲を優先する
 - test 追加や修正で mock が必要なら、既存 code を含めて `pytest-mock` へ寄せる

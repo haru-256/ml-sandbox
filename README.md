@@ -4,7 +4,7 @@
 
 `ml-sandbox` は、推薦システムを中心に機械学習モデルの実装、実験、基盤整備を進める Python monorepo です。推薦系は `projects/recsys-candidate-generation` と `projects/recsys-ranking` で候補生成とランキングを別 project として切り出し、その下支えとなる前処理、DataModule、共通 model module、optimizer、学習 utility は `libs/ml_sandbox_libs` に集約しています。実験の実行基盤は `apps/vertex-job-runner` に分離しており、model 実装だけでなく shared library 化とクラウド実行まで含めて設計しています。推薦系以外に、Transformer Encoder をフルスクラッチで実装する `projects/sentiment_analysis` も独立 project として含んでいます。
 
-技術スタックは Python 3.12 を前提に、`uv` と Makefile で package ごとに開発し、PyTorch、Lightning、Hydra、Polars、NumPy、TorchMetrics、PyTorch Geometric、Google Cloud / Vertex AI を中心に組み立てています。コードベースとしては、project ごとの関心を分けつつ shared component を明確に切り出し、型注釈、`mypy`、`ruff`、`pytest`、GitHub Actions を前提に保守している repo です。
+技術スタックは Python 3.12 を前提に、`uv` と Makefile で package ごとに開発し、PyTorch、Lightning、Hydra、Polars、NumPy、TorchMetrics、PyTorch Geometric、Google Cloud / Vertex AI を中心に組み立てています。コードベースとしては、project ごとの関心を分けつつ shared component を明確に切り出し、型注釈、`ty`、`ruff`、`pytest`、GitHub Actions を前提に保守している repo です。
 
 この README は、最初に全体像を短く把握できるようにしつつ、後半で各 project の問題設定、モデル、アーキテクチャ、設計方針まで辿れるように構成しています。
 
@@ -75,10 +75,21 @@ ml-sandbox/
 
 ### 開発ツール
 
-- Ruff
-- mypy
+- Ruff（lint・format・型注釈の確認）
+- ty（静的型チェック）
 - pytest
 - GitHub Actions
+
+#### 型チェックの実行
+
+各パッケージのルートで `make install` 後に `make lint` を実行します。
+型だけを確認する場合は `make typecheck`、特定のファイルに絞る場合は
+`uv run --group lint ty check path/to/file.py` を使います。
+
+- Ruff の `ANN0` と `ANN2` で引数と戻り値の型注釈を必須にします。外部ライブラリとの境界では明示的な `Any` を許容します。
+- ty は各 `pyproject.toml` の `requires-python` とパッケージの仮想環境を使い、テストとノートブックも検査します。型引数の不足、未定義の可能性がある参照、不要なキャストや抑制をエラーにします。
+- `vertex-job-runner` では戻り値とデコレータの型も厳密に検査します。ML 系では PyTorch や Hydra が動的に型を決めるため、この2ルールは有効にしていません。
+- 型の不一致はまず宣言と実装を確認します。外部の型定義の制約や異常系のテストで抑制が必要な場合は、該当行だけに `# ty: ignore[ルール名]` を指定します。
 
 ### クラウド / インフラ
 

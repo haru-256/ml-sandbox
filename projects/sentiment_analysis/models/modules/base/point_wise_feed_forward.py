@@ -3,7 +3,9 @@ from torch import nn
 
 
 class PointwiseFeedForward(nn.Module):
-    def __init__(self, hidden_size: int, intermediate_size: int, hidden_dropout_prob: float):
+    def __init__(
+        self, hidden_size: int, intermediate_size: int, hidden_dropout_prob: float
+    ) -> None:
         """Pointwise feed-forward layer for transformer model
 
         Args:

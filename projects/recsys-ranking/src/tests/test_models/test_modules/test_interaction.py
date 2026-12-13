@@ -169,7 +169,7 @@ class TestSecondOrderInteraction:
     def test_init_invalid_output_type(self) -> None:
         """Test initialization with invalid output type."""
         with pytest.raises(ValueError, match="Unknown output_type"):
-            SecondOrderInteraction(5, "invalid_type")  # type: ignore
+            SecondOrderInteraction(5, "invalid_type")  # ty: ignore[invalid-argument-type]
 
     def test_forward_product_sum(self, sample_embeddings: torch.Tensor) -> None:
         """Test forward pass with product_sum output type."""

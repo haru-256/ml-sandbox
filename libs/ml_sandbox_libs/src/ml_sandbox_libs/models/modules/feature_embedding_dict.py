@@ -17,7 +17,7 @@ class FeatureEmbeddingDict(nn.Module):
     Features can share an encoder by specifying the same ``group_key``.
     """
 
-    def __init__(self, feature_map: dict[str, FeatureSpec]):
+    def __init__(self, feature_map: dict[str, FeatureSpec]) -> None:
         super().__init__()
         self.feature_map = feature_map
         self.feature_encoder = nn.ModuleDict()

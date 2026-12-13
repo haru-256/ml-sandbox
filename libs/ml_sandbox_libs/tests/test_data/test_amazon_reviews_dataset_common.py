@@ -192,7 +192,7 @@ def test_fetch_dataset_reads_raw_review_jsonl(mocker: MockerFixture) -> None:
 def test_fetch_dataset_rejects_unknown_dataset_type() -> None:
     """Reject dataset types that do not have a direct source-file mapping."""
     with pytest.raises(ValueError, match="Unsupported Amazon Reviews dataset_type"):
-        fetch_dataset(dataset_type="unknown")  # type: ignore[arg-type]
+        fetch_dataset(dataset_type="unknown")  # ty: ignore[invalid-argument-type]
 
 
 def test_fetch_metadata_reads_jsonl_gzip(mocker: MockerFixture) -> None:
