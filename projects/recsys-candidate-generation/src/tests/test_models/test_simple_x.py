@@ -143,7 +143,7 @@ def test_simplex_validates_history_pooling() -> None:
             item_pad_idx=0,
             normalize=None,
             activation=None,
-            user_history_pooling="max",  # type: ignore[arg-type]
+            user_history_pooling="max",  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         )
 
 

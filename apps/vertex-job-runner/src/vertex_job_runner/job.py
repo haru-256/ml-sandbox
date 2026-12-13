@@ -44,7 +44,7 @@ def run_custom_training_job(settings: Settings) -> str:
         replica_count=1,
         base_output_dir=settings.gcs_uri,
         disable_retries=True,
-        args=settings.args,  # type: ignore
+        args=list(settings.args) if settings.args is not None else None,
         environment_variables=environment_variables,
     )
 

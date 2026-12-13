@@ -1,4 +1,5 @@
 import pathlib
+from typing import Literal
 
 import polars as pl
 import pytest
@@ -268,7 +269,7 @@ def test_bipartite_graph_preprocess_dataset_raises_for_duplicate_user_item_pairs
 )
 def test_create_bipartite_graph_uses_expected_message_passing_and_label_edges(
     mocker: MockerFixture,
-    split: str,
+    split: Literal["train", "valid", "test"],
     expected_message_passing_edges: list[tuple[int, int, float]],
     expected_label_edges: list[tuple[int, int, float]],
 ) -> None:
@@ -279,7 +280,7 @@ def test_create_bipartite_graph_uses_expected_message_passing_and_label_edges(
     item_index_2_category_index = processed.indices.item_index_2_category_index
 
     data = create_bipartite_graph(
-        split=split,  # type: ignore[arg-type]
+        split=split,
         all_df=all_df,
         user2index=user2index,
         item2index=item2index,
@@ -317,7 +318,7 @@ def test_create_bipartite_graph_rejects_invalid_split(mocker: MockerFixture) -> 
 
     with pytest.raises(ValueError, match="Invalid split"):
         create_bipartite_graph(
-            split="oops",  # type: ignore[arg-type]
+            split="oops",  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
             all_df=all_df,
             user2index=user2index,
             item2index=item2index,
@@ -390,7 +391,7 @@ def test_bipartite_graph_datamodule_setup_creates_expected_graphs(
     dm = AmazonReviewsBipartiteGraphDataModule(save_dir=tmp_path)
     # This test focuses on split-specific graph construction. Disable PyG transforms
     # so node reindexing does not obscure the expected edge assignments.
-    dm.transform = lambda data: data  # type: ignore[assignment]
+    mocker.patch.object(dm, "transform", side_effect=lambda data: data)
     dm.all_df = preprocess_return.all_df
     dm.user2index = preprocess_return.indices.user2index
     dm.item2index = preprocess_return.indices.item2index
@@ -440,7 +441,7 @@ def test_bipartite_graph_datamodule_dataloaders_use_stage_specific_label_edges(
     )
     # This test verifies which graph and label edges each loader uses, not the
     # behavior of the PyG transforms applied during setup.
-    dm.transform = lambda data: data  # type: ignore[assignment]
+    mocker.patch.object(dm, "transform", side_effect=lambda data: data)
     dm.all_df = preprocess_return.all_df
     dm.user2index = preprocess_return.indices.user2index
     dm.item2index = preprocess_return.indices.item2index
@@ -451,14 +452,16 @@ def test_bipartite_graph_datamodule_dataloaders_use_stage_specific_label_edges(
 
     loader_mock = mocker.patch(
         "ml_sandbox_libs.data.amazon_reviews_dataset.bipartite_graph.LinkNeighborLoader",
-        side_effect=lambda **kwargs: kwargs,
     )
 
-    train_loader_kwargs = dm.train_dataloader()
-    val_loader_kwargs = dm.val_dataloader()
-    test_loader_kwargs = dm.test_dataloader()
+    dm.train_dataloader()
+    dm.val_dataloader()
+    dm.test_dataloader()
 
     assert loader_mock.call_count == 3
+    train_loader_kwargs, val_loader_kwargs, test_loader_kwargs = (
+        call.kwargs for call in loader_mock.call_args_list
+    )
     assert train_loader_kwargs["data"] is dm.train_data
     assert val_loader_kwargs["data"] is dm.val_data
     assert test_loader_kwargs["data"] is dm.test_data
@@ -481,7 +484,7 @@ def test_bipartite_graph_datamodule_dataloaders_use_stage_specific_label_edges(
 
 def test_bipartite_graph_transform_preserves_public_indices_for_loader_batches() -> None:
     data = HeteroData(
-        {  # type: ignore[dict-item]
+        {
             "user": {
                 "x": torch.tensor([[0], [1], [2]], dtype=torch.long),
                 "user_index": torch.tensor([0, 1, 2], dtype=torch.long),
@@ -491,13 +494,13 @@ def test_bipartite_graph_transform_preserves_public_indices_for_loader_batches()
                 "item_index": torch.tensor([0, 1, 2], dtype=torch.long),
                 "category_index": torch.tensor([0, 1, 2], dtype=torch.long),
             },
-            ("user", "rates", "item"): {
+            "user__rates__item": {
                 "edge_index": torch.tensor([[0, 1], [0, 1]], dtype=torch.long),
                 "edge_attr": torch.tensor([[5.0], [4.0]], dtype=torch.float32),
                 "edge_label_index": torch.tensor([[0, 1], [0, 1]], dtype=torch.long),
                 "edge_label_attr": torch.tensor([[5.0], [4.0]], dtype=torch.float32),
             },
-            ("item", "rated_by", "user"): {
+            "item__rated_by__user": {
                 "edge_index": torch.tensor([[0, 1], [0, 1]], dtype=torch.long),
                 "edge_attr": torch.tensor([[5.0], [4.0]], dtype=torch.float32),
             },
@@ -528,7 +531,7 @@ def test_bipartite_graph_transform_preserves_public_indices_for_loader_batches()
 
 def test_to_bipartite_graph_batch_returns_typed_batch() -> None:
     data = HeteroData(
-        {  # type: ignore[dict-item]
+        {
             "user": {
                 "n_id": torch.tensor([10, 11, 12], dtype=torch.long),
                 "user_index": torch.tensor([10, 11, 12], dtype=torch.long),
@@ -540,11 +543,11 @@ def test_to_bipartite_graph_batch_returns_typed_batch() -> None:
                 "dst_pos_index": torch.tensor([1, 3], dtype=torch.long),
                 "dst_neg_index": torch.tensor([[2, 0], [0, 1]], dtype=torch.long),
             },
-            ("user", "rates", "item"): {
+            "user__rates__item": {
                 "edge_index": torch.tensor([[0, 1, 2], [1, 2, 3]], dtype=torch.long),
                 "edge_label_index": torch.tensor([[0, 2], [1, 3]], dtype=torch.long),
             },
-            ("item", "rated_by", "user"): {
+            "item__rated_by__user": {
                 "edge_index": torch.tensor([[1, 2, 3], [0, 1, 2]], dtype=torch.long),
             },
         }
@@ -570,7 +573,7 @@ def test_to_bipartite_graph_batch_returns_typed_batch() -> None:
 
 def test_to_bipartite_graph_batch_falls_back_to_public_index_fields() -> None:
     data = HeteroData(
-        {  # type: ignore[dict-item]
+        {
             "user": {
                 "user_index": torch.tensor([2, 3], dtype=torch.long),
                 "src_index": torch.tensor([0], dtype=torch.long),
@@ -580,11 +583,11 @@ def test_to_bipartite_graph_batch_falls_back_to_public_index_fields() -> None:
                 "dst_pos_index": torch.tensor([2], dtype=torch.long),
                 "dst_neg_index": torch.tensor([1], dtype=torch.long),
             },
-            ("user", "rates", "item"): {
+            "user__rates__item": {
                 "edge_index": torch.tensor([[0, 1], [1, 2]], dtype=torch.long),
                 "edge_label_index": torch.tensor([[0], [2]], dtype=torch.long),
             },
-            ("item", "rated_by", "user"): {
+            "item__rated_by__user": {
                 "edge_index": torch.tensor([[1, 2], [0, 1]], dtype=torch.long),
             },
         }
@@ -630,7 +633,7 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
     node_store: dict[str, torch.Tensor],
     match: str,
 ) -> None:
-    data_dict: dict[object, object] = {
+    data_dict: dict[str, dict[str, torch.Tensor]] = {
         "user": {
             "n_id": torch.tensor([10, 11], dtype=torch.long),
             "user_index": torch.tensor([10, 11], dtype=torch.long),
@@ -642,16 +645,16 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
             "dst_pos_index": torch.tensor([2], dtype=torch.long),
             "dst_neg_index": torch.tensor([1], dtype=torch.long),
         },
-        ("user", "rates", "item"): {
+        "user__rates__item": {
             "edge_index": torch.tensor([[0, 1], [1, 2]], dtype=torch.long),
             "edge_label_index": torch.tensor([[0], [2]], dtype=torch.long),
         },
-        ("item", "rated_by", "user"): {
+        "item__rated_by__user": {
             "edge_index": torch.tensor([[1, 2], [0, 1]], dtype=torch.long),
         },
     }
     data_dict[node_store_key] = node_store
-    data = HeteroData(data_dict)  # type: ignore[arg-type]
+    data = HeteroData(data_dict)
 
     with pytest.raises(ValueError, match=match):
         to_bipartite_graph_batch(data)
@@ -662,18 +665,18 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
     [
         (
             HeteroData(
-                {  # type: ignore[dict-item]
+                {
                     "user": {},
                     "item": {
                         "n_id": torch.tensor([1], dtype=torch.long),
                         "dst_pos_index": torch.tensor([0], dtype=torch.long),
                         "dst_neg_index": torch.tensor([0], dtype=torch.long),
                     },
-                    ("user", "rates", "item"): {
+                    "user__rates__item": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                         "edge_label_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
-                    ("item", "rated_by", "user"): {
+                    "item__rated_by__user": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
                 }
@@ -682,17 +685,17 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
         ),
         (
             HeteroData(
-                {  # type: ignore[dict-item]
+                {
                     "user": {
                         "n_id": torch.tensor([1], dtype=torch.long),
                         "src_index": torch.tensor([0], dtype=torch.long),
                     },
                     "item": {},
-                    ("user", "rates", "item"): {
+                    "user__rates__item": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                         "edge_label_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
-                    ("item", "rated_by", "user"): {
+                    "item__rated_by__user": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
                 }
@@ -701,14 +704,14 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
         ),
         (
             HeteroData(
-                {  # type: ignore[dict-item]
+                {
                     "user": {"n_id": torch.tensor([1], dtype=torch.long)},
                     "item": {"n_id": torch.tensor([2], dtype=torch.long)},
-                    ("user", "rates", "item"): {
+                    "user__rates__item": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                         "edge_label_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
-                    ("item", "rated_by", "user"): {
+                    "item__rated_by__user": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },
                 }
@@ -717,13 +720,13 @@ def test_to_bipartite_graph_batch_rejects_mismatched_public_indices(
         ),
         (
             HeteroData(
-                {  # type: ignore[dict-item]
+                {
                     "user": {
                         "n_id": torch.tensor([1], dtype=torch.long),
                         "src_index": torch.tensor([0], dtype=torch.long),
                     },
                     "item": {"n_id": torch.tensor([2], dtype=torch.long)},
-                    ("user", "rates", "item"): {
+                    "user__rates__item": {
                         "edge_index": torch.tensor([[0], [0]], dtype=torch.long),
                         "edge_label_index": torch.tensor([[0], [0]], dtype=torch.long),
                     },

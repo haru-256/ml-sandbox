@@ -7,7 +7,9 @@ from .base.point_wise_feed_forward import PointwiseFeedForward
 
 
 class TransformerEncoderBlock(nn.Module):
-    def __init__(self, hidden_size: int, num_attention_heads: int, hidden_dropout_prob: float):
+    def __init__(
+        self, hidden_size: int, num_attention_heads: int, hidden_dropout_prob: float
+    ) -> None:
         """Transformer encoder block
 
         Args:
@@ -50,7 +52,7 @@ class TransformerEncoder(nn.Module):
         num_attention_heads: int,
         hidden_dropout_prob: float,
         max_position_embeddings: int,
-    ):
+    ) -> None:
         """Transformer encoder
 
         Args:

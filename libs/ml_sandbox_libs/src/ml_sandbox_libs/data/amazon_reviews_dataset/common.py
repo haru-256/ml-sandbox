@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Literal
+from typing import Literal, cast
 
 import datasets as D
 import polars as pl
@@ -399,10 +399,13 @@ def common_preprocess_dataset(
         "timestamp": pl.Int64,
         "history": pl.String,
     }
-    train_df: pl.DataFrame = dataset_dict["train"].to_polars(schema_overrides=schema_overrides)  # type: ignore
-    val_df: pl.DataFrame = dataset_dict["valid"].to_polars(schema_overrides=schema_overrides)  # type: ignore
-    test_df: pl.DataFrame = dataset_dict["test"].to_polars(schema_overrides=schema_overrides)  # type: ignore
-    meta_df: pl.DataFrame = metadata.to_polars()  # type: ignore
+    # Without batching, Dataset.to_polars returns a single frame.
+    train_df = cast(
+        pl.DataFrame, dataset_dict["train"].to_polars(schema_overrides=schema_overrides)
+    )
+    val_df = cast(pl.DataFrame, dataset_dict["valid"].to_polars(schema_overrides=schema_overrides))
+    test_df = cast(pl.DataFrame, dataset_dict["test"].to_polars(schema_overrides=schema_overrides))
+    meta_df = cast(pl.DataFrame, metadata.to_polars())
     meta_df = meta_df[
         ["parent_asin", "categories", "average_rating", "rating_number", "price"]
     ].with_columns(

@@ -26,7 +26,7 @@ def lightgcn() -> LightGCN:
 def bipartite_batch() -> HeteroData:
     """Create a sampled bipartite graph batch for LightGCN tests."""
     return HeteroData(
-        {  # type: ignore[arg-type]
+        {
             "user": {
                 "n_id": torch.tensor([2, 3, 4], dtype=torch.long),
                 "src_index": torch.tensor([0, 1], dtype=torch.long),
@@ -36,11 +36,11 @@ def bipartite_batch() -> HeteroData:
                 "dst_pos_index": torch.tensor([1, 2], dtype=torch.long),
                 "dst_neg_index": torch.tensor([[0, 3], [3, 0]], dtype=torch.long),
             },
-            ("user", "rates", "item"): {
+            "user__rates__item": {
                 "edge_index": torch.tensor([[0, 1, 2, 0], [0, 1, 2, 3]], dtype=torch.long),
                 "edge_label_index": torch.tensor([[0, 1], [1, 2]], dtype=torch.long),
             },
-            ("item", "rated_by", "user"): {
+            "item__rated_by__user": {
                 "edge_index": torch.tensor([[0, 1, 2, 3], [0, 1, 2, 0]], dtype=torch.long),
             },
         }

@@ -65,8 +65,16 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["E", "F", "UP", "B", "SIM", "I", "ARG", "RUF"]
+extend-select = ["E", "F", "UP", "B", "SIM", "I", "ARG", "RUF", "ANN0", "ANN2", "PGH003"]
 ignore = ["E501"]
+
+[tool.ty.rules]
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
+blanket-ignore-comment = "error"
 
 [tool.mypy]
 python_version = "3.12"

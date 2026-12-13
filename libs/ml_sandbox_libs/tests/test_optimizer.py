@@ -77,7 +77,7 @@ class TestAdamWCosine:
         model = _make_simple_model()
         result = opt.configure_optimizers(model.parameters())
         sched_config = cast(dict[str, Any], result["lr_scheduler"])
-        scheduler = cast(Any, sched_config["scheduler"])
+        scheduler = sched_config["scheduler"]
 
         # Mock the step call to verify it is called with epoch=current_epoch
         scheduler.step = mocker.Mock()
@@ -90,7 +90,7 @@ class TestAdamWCosine:
         model = _make_simple_model()
         result = opt.configure_optimizers(model.parameters())
         sched_config = cast(dict[str, Any], result["lr_scheduler"])
-        scheduler = cast(Any, sched_config["scheduler"])
+        scheduler = sched_config["scheduler"]
 
         scheduler.step = mocker.Mock()
         opt.lr_scheduler_step(scheduler, metric=None, current_epoch=3, global_step=100)
@@ -102,7 +102,7 @@ class TestAdamWCosine:
         model = _make_simple_model()
         result = opt.configure_optimizers(model.parameters())
         sched_config = cast(dict[str, Any], result["lr_scheduler"])
-        scheduler = cast(Any, sched_config["scheduler"])
+        scheduler = sched_config["scheduler"]
 
         scheduler.step = mocker.Mock()
         opt.lr_scheduler_step(scheduler, metric=0.95, current_epoch=2, global_step=50)

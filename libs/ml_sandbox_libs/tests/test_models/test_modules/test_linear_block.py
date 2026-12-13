@@ -1,5 +1,6 @@
 import pytest
 import torch
+from pytest_mock import MockerFixture
 from torch import nn
 
 from ml_sandbox_libs.models.modules.base.linear_block import (
@@ -37,7 +38,7 @@ def test_build_normalization_returns_expected_module(
 
 def test_build_normalization_rejects_unknown_type() -> None:
     with pytest.raises(ValueError, match="Unknown normalization type"):
-        build_normalization("invalid", 8)  # type: ignore[arg-type]
+        build_normalization("invalid", 8)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
 
 def test_build_activation_returns_expected_module() -> None:
@@ -55,6 +56,7 @@ def test_build_activation_requires_num_features_for_dice() -> None:
 @pytest.mark.parametrize("apply_order", list(LinearOpOrderType))
 def test_linear_block_applies_operations_in_requested_order(
     apply_order: LinearOpOrderType,
+    mocker: MockerFixture,
 ) -> None:
     trace: list[str] = []
     block = LinearBlock(
@@ -65,10 +67,10 @@ def test_linear_block_applies_operations_in_requested_order(
         dropout=0.1,
         apply_order=apply_order,
     )
-    block.linear_layer = nn.Identity()
-    block.normalize_layer = Recorder("norm", trace)
-    block.activation_layer = Recorder("act", trace)
-    block.dropout_layer = Recorder("dropout", trace)
+    mocker.patch.object(block, "linear_layer", nn.Identity())
+    mocker.patch.object(block, "normalize_layer", Recorder("norm", trace))
+    mocker.patch.object(block, "activation_layer", Recorder("act", trace))
+    mocker.patch.object(block, "dropout_layer", Recorder("dropout", trace))
 
     _ = block(torch.randn(2, 4))
 

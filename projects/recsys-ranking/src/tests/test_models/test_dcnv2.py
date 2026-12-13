@@ -208,9 +208,9 @@ class TestDCNv2InvalidInput:
     def test_invalid_cross_net_type(self, base_params: dict[str, Any]) -> None:
         """Verify invalid cross net type."""
         with pytest.raises(ValueError, match="cross_net_type must be"):
-            DCNv2(**base_params, cross_net_type="invalid")  # type: ignore[arg-type]
+            DCNv2(**base_params, cross_net_type="invalid")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
     def test_invalid_behavior_encoder_type(self, base_params: dict[str, Any]) -> None:
         """Verify invalid behavior encoder type."""
         with pytest.raises(ValueError, match="behavior encoder type must be"):
-            DCNv2(**base_params, behavior_encoder_type="invalid")  # type: ignore[arg-type]
+            DCNv2(**base_params, behavior_encoder_type="invalid")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]

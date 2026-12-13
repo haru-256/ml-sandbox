@@ -1,4 +1,5 @@
 import shlex
+from typing import TypedDict
 
 import typer
 from pydantic import ValidationError
@@ -15,6 +16,15 @@ app = typer.Typer(
     pretty_exceptions_short=True,
 )
 console = Console()
+
+
+class _CLIOverrides(TypedDict, total=False):
+    """Explicit CLI values that take precedence over the settings sources."""
+
+    machine_type: str
+    accelerator_type: str
+    accelerator_count: int
+    args: list[str]
 
 
 def get_help(field_name: str) -> str:
@@ -36,19 +46,19 @@ def run(
 ) -> None:
     """Run a Vertex AI custom training job."""
 
-    cli_args = {
-        "machine_type": machine_type,
-        "accelerator_type": accelerator_type,
-        "accelerator_count": accelerator_count,
-        "args": shlex.split(args) if args is not None else None,
-    }
-    cli_overrides: dict[str, str | int | list[str]] = {
-        k: v for k, v in cli_args.items() if v is not None
-    }
+    cli_overrides: _CLIOverrides = {}
+    if machine_type is not None:
+        cli_overrides["machine_type"] = machine_type
+    if accelerator_type is not None:
+        cli_overrides["accelerator_type"] = accelerator_type
+    if accelerator_count is not None:
+        cli_overrides["accelerator_count"] = accelerator_count
+    if args is not None:
+        cli_overrides["args"] = shlex.split(args)
 
     # Initialize settings with CLI overrides
     try:
-        settings = Settings(**cli_overrides)  # type: ignore
+        settings = Settings(**cli_overrides)
     except ValidationError as e:
         console.print(f"[bold red]Configuration Error:[/bold red]\n{e}")
         raise typer.Exit(code=1)

@@ -1,7 +1,7 @@
 from typing import Any, override
 
 import torch
-from lightning.pytorch.utilities.types import OptimizerLRSchedulerConfig
+from lightning.pytorch.utilities.types import LRSchedulerTypeUnion, OptimizerLRSchedulerConfig
 from ml_sandbox_libs.data.amazon_reviews_dataset import AmazonReviewsSeqRecBatch
 from ml_sandbox_libs.loss import ScoreLossFn
 from ml_sandbox_libs.models.base import BaseModule
@@ -35,7 +35,7 @@ class gSASRecModule(BaseModule):
         eval_top_k: int,
         optimizer: Optimizer,
         loss_fn: ScoreLossFn,
-    ):
+    ) -> None:
         """SASRec model module
 
         Args:
@@ -177,7 +177,9 @@ class gSASRecModule(BaseModule):
         return self.optimizer.configure_optimizers(self.model.parameters())
 
     @override
-    def lr_scheduler_step(self, scheduler: CosineLRScheduler, metric: Any | None) -> None:  # type: ignore
+    def lr_scheduler_step(
+        self, scheduler: LRSchedulerTypeUnion | CosineLRScheduler, metric: Any | None
+    ) -> None:
         """Advances the learning rate scheduler.
 
         Args:

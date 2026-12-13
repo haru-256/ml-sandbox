@@ -17,7 +17,7 @@ class Transformer(nn.Module):
         num_attention_heads: int,
         hidden_dropout_prob: float,
         max_position_embeddings: int,
-    ):
+    ) -> None:
         """Transformer model for seq2seq
 
         Args:

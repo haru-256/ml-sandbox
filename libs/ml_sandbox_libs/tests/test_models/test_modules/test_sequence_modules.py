@@ -74,9 +74,10 @@ def test_din_attention_requires_boolean_mask() -> None:
 
 def test_behavior_encoder_supports_mean_and_attention_modes() -> None:
     mean_encoder = BehaviorEncoder(input_dims=2, encoder_type="mean")
+    assert mean_encoder.mean_pooling is not None
     assert mean_encoder.mean_projection is not None
     with torch.no_grad():
-        mean_encoder.mean_pooling.global_embedding.copy_(torch.tensor([7.0, -7.0]))  # type: ignore[union-attr]
+        mean_encoder.mean_pooling.global_embedding.copy_(torch.tensor([7.0, -7.0]))
         mean_encoder.mean_projection.weight.copy_(torch.eye(2))
         mean_encoder.mean_projection.bias.zero_()
 
@@ -105,7 +106,7 @@ def test_behavior_encoder_supports_mean_and_attention_modes() -> None:
 
 def test_behavior_encoder_rejects_unknown_type() -> None:
     with pytest.raises(ValueError, match="behavior encoder type must be 'mean' or 'din_attention'"):
-        BehaviorEncoder(input_dims=2, encoder_type="unsupported")  # type: ignore[arg-type]
+        BehaviorEncoder(input_dims=2, encoder_type="unsupported")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
 
 def test_pointwise_feed_forward_preserves_shape_and_gradients() -> None:

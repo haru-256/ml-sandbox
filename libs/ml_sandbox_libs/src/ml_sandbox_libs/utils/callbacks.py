@@ -17,7 +17,7 @@ class CustomModelCheckpoint(Checkpoint):
         mode: Literal["min", "max"],
         every_n_epochs: int = 1,
         save_top_k: int = -1,
-    ):
+    ) -> None:
         """Custom ModelCheckpoint callback, GCS fuseに保存するとファイルシステムの違いでエラーが出るため、custom化
         issue: https://github.com/Lightning-AI/pytorch-lightning/issues/20270
 
@@ -58,7 +58,8 @@ class CustomModelCheckpoint(Checkpoint):
         """
         # from: lightning.pytorch.callbacks.model_checkpoint::ModelCheckpoint::_should_skip_saving_checkpoints
         return (
-            bool(trainer.fast_dev_run)  # type: ignore
+            # Lightning sets this attribute dynamically during Trainer setup.
+            bool(trainer.fast_dev_run)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
             or trainer.state.fn != TrainerFn.FITTING
             or trainer.sanity_checking
         )

@@ -32,7 +32,6 @@ class AdamWCosine:
             lr=self.lr,
             weight_decay=self.weight_decay,
         )
-        rt: OptimizerLRSchedulerConfig = {"optimizer": optimizer}  # type: ignore
         lr_scheduler_params = CosineLRScheduler(
             optimizer,
             t_initial=self.lr_scheduler_params.t_initial,
@@ -44,15 +43,15 @@ class AdamWCosine:
             cycle_mul=1,
         )
         lr_scheduler_config: LRSchedulerConfigType = {
-            "scheduler": lr_scheduler_params,  # type: ignore
+            # Lightning accepts timm schedulers through the custom lr_scheduler_step hook.
+            "scheduler": lr_scheduler_params,  # type: ignore[typeddict-item]  # ty: ignore[invalid-argument-type]
             "interval": self.lr_scheduler_params.step_unit,
             "frequency": self.lr_scheduler_params.frequency,
             "monitor": None,
             "strict": True,
             "name": "learning_rate",
         }
-        rt.update({"lr_scheduler": lr_scheduler_config})
-        return rt
+        return {"optimizer": optimizer, "lr_scheduler": lr_scheduler_config}
 
     def lr_scheduler_step(
         self, scheduler: CosineLRScheduler, metric: Any | None, current_epoch: int, global_step: int

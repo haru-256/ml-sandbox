@@ -2,7 +2,7 @@ from collections import OrderedDict
 from typing import Any, override
 
 import torch
-from lightning.pytorch.utilities.types import OptimizerLRSchedulerConfig
+from lightning.pytorch.utilities.types import LRSchedulerTypeUnion, OptimizerLRSchedulerConfig
 from ml_sandbox_libs.data.amazon_reviews_dataset import AmazonReviewsSeqRecBatch
 from ml_sandbox_libs.loss import ScoreLossFn
 from ml_sandbox_libs.models.base import BaseModule
@@ -54,7 +54,7 @@ class DeepFM(RankingModelBase):
         deep_normalize: NormalizeType | None = None,
         deep_dropout: float = 0.0,
         item_pad_idx: int = 0,
-    ):
+    ) -> None:
         """Initialize DeepFM model.
 
         Args:
@@ -202,7 +202,7 @@ class DeepFMModule(BaseModule):
         deep_activation: ActivationType | None = None,
         deep_normalize: NormalizeType | None = None,
         deep_dropout: float = 0.0,
-    ):
+    ) -> None:
         """Initialize DeepFM Lightning module.
 
         Uses BCE-with-logits loss for training and logs accuracy, hit rate, and NDCG.
@@ -339,7 +339,9 @@ class DeepFMModule(BaseModule):
         return self.optimizer.configure_optimizers(self.model.parameters())
 
     @override
-    def lr_scheduler_step(self, scheduler: CosineLRScheduler, metric: Any | None) -> None:  # type: ignore
+    def lr_scheduler_step(
+        self, scheduler: LRSchedulerTypeUnion | CosineLRScheduler, metric: Any | None
+    ) -> None:
         """CosineLRSchedulerのstepを進める
         CosineLRSchedulerがtorch.optim.lr_scheduler.LRSchedulerを継承していないためoverride
         """

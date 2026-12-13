@@ -32,6 +32,19 @@ package = true
 target-version = "py312"
 line-length = 100
 
+[tool.ruff.lint]
+extend-select = ["ANN0", "ANN2", "PGH003"]
+
+[tool.ty.rules]
+unsound-return = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
+blanket-ignore-comment = "error"
+
 [tool.mypy]
 python_version = "3.12"
 exclude = [".venv"]

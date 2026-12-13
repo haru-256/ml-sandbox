@@ -1,21 +1,22 @@
 import pathlib
 from copy import deepcopy
+from typing import Literal
 
 import lightning as L
 import pytest
 import torch
-from deepdiff import DeepDiff  # type: ignore
+from deepdiff import DeepDiff
 from pytest_mock import MockerFixture
 
 from ml_sandbox_libs.utils.callbacks import CustomModelCheckpoint
 
 
 def _custom_model_checkpoint_factory(
-    mode: str,
-    save_top_k: int | None = -1,
+    mode: Literal["min", "max"],
+    save_top_k: int = -1,
     checkpoints: list[tuple[float, pathlib.Path]] | None = None,
 ) -> CustomModelCheckpoint:
-    callback = CustomModelCheckpoint(monitor="metric", mode=mode, save_top_k=save_top_k)  # type: ignore
+    callback = CustomModelCheckpoint(monitor="metric", mode=mode, save_top_k=save_top_k)
     if checkpoints is not None:
         callback._checkpoints = deepcopy(checkpoints)
     return callback
@@ -28,7 +29,7 @@ class TestCustomModelCheckpoint:
 
     def test_invalid_mode(self) -> None:
         with pytest.raises(ValueError, match="mode should be 'min' or 'max'"):
-            CustomModelCheckpoint(monitor="val_loss", mode="invalid")  # type: ignore
+            CustomModelCheckpoint(monitor="val_loss", mode="invalid")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
     def test_best_model_properties_before_setting(self) -> None:
         callback = _custom_model_checkpoint_factory(mode="min")

@@ -2,7 +2,7 @@ from collections import OrderedDict
 from typing import Any, Literal, override
 
 import torch
-from lightning.pytorch.utilities.types import OptimizerLRSchedulerConfig
+from lightning.pytorch.utilities.types import LRSchedulerTypeUnion, OptimizerLRSchedulerConfig
 from ml_sandbox_libs.data.amazon_reviews_dataset import AmazonReviewsSeqRecBatch
 from ml_sandbox_libs.loss import ScoreLossFn
 from ml_sandbox_libs.models.base import BaseModule
@@ -66,7 +66,7 @@ class DLRM(RankingModelBase):
         top_normalize: NormalizeType | None = None,
         top_dropout: float = 0.0,
         item_pad_idx: int = 0,
-    ):
+    ) -> None:
         """Initialize DLRM model.
 
         Args:
@@ -297,7 +297,7 @@ class DLRMModule(BaseModule):
         top_activation: ActivationType | None = None,
         top_normalize: NormalizeType | None = None,
         top_dropout: float = 0.0,
-    ):
+    ) -> None:
         """Initialize the DLRM Lightning module.
 
         Args:
@@ -501,7 +501,9 @@ class DLRMModule(BaseModule):
         return self.optimizer.configure_optimizers(self.model.parameters())
 
     @override
-    def lr_scheduler_step(self, scheduler: CosineLRScheduler, metric: Any | None) -> None:  # type: ignore
+    def lr_scheduler_step(
+        self, scheduler: LRSchedulerTypeUnion | CosineLRScheduler, metric: Any | None
+    ) -> None:
         """Advance the learning rate scheduler step.
 
         Custom scheduler step implementation for CosineLRScheduler, which doesn't inherit

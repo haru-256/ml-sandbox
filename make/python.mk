@@ -5,7 +5,7 @@ HAS_CUDA := $(shell command -v nvcc 2> /dev/null && echo 1 || echo 0)
 lint: ## Run linter
 	uv run ruff check .
 	uv run mypy .
-	uv run ty check --exit-zero .
+	uv run ty check .
 
 fmt: ## Run formatter
 	uv run ruff check --fix .

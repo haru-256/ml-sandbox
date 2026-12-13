@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from typing import Any, override
 
 import torch
-from lightning.pytorch.utilities.types import OptimizerLRSchedulerConfig
+from lightning.pytorch.utilities.types import LRSchedulerTypeUnion, OptimizerLRSchedulerConfig
 from ml_sandbox_libs.data.amazon_reviews_dataset import AmazonReviewsSeqRecBatch
 from ml_sandbox_libs.loss import ScoreLossFn
 from ml_sandbox_libs.models.base import BaseModule
@@ -65,7 +65,7 @@ class DIN(RankingModelBase):
         dnn_dropout: float = 0.0,
         item_pad_idx: int = 0,
         category_pad_idx: int = 0,
-    ):
+    ) -> None:
         """Initialize DIN model.
 
         Args:
@@ -296,7 +296,7 @@ class DINModule(BaseModule):
         dnn_activation: ActivationType | None = None,
         dnn_normalize: NormalizeType | None = None,
         dnn_dropout: float = 0.0,
-    ):
+    ) -> None:
         """Initialize the DIN Lightning module.
 
         Args:
@@ -521,7 +521,9 @@ class DINModule(BaseModule):
         return self.optimizer.configure_optimizers(self.model.parameters())
 
     @override
-    def lr_scheduler_step(self, scheduler: CosineLRScheduler, metric: Any | None) -> None:  # type: ignore
+    def lr_scheduler_step(
+        self, scheduler: LRSchedulerTypeUnion | CosineLRScheduler, metric: Any | None
+    ) -> None:
         """Advance the learning rate scheduler step.
 
         Custom scheduler step implementation for CosineLRScheduler, which doesn't inherit
