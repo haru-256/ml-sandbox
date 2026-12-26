@@ -17,13 +17,13 @@ def esci_dir(tmp_path: Path) -> Path:
     ).write_parquet(tmp_path / "shopping_queries_dataset_products.parquet")
     pl.DataFrame(
         {
-            "product_locale": ["jp", "jp", "jp", "jp", "us"],
-            "large_version": [1, 1, 1, 0, 1],
-            "query_id": [1, 1, 2, 3, 4],
-            "query": ["掃除機", "掃除機", "クリーナー", "対象外", "vacuum"],
-            "split": ["train", "train", "test", "test", "test"],
-            "product_id": ["A", "B", "A", "C", "A"],
-            "esci_label": ["E", "C", "S", "I", "E"],
+            "product_locale": ["jp", "jp", "jp", "jp", "jp", "us"],
+            "large_version": [1, 1, 1, 1, 0, 1],
+            "query_id": [1, 1, 2, 2, 3, 4],
+            "query": ["掃除機", "掃除機", "クリーナー", "クリーナー", "対象外", "vacuum"],
+            "split": ["train", "train", "test", "test", "test", "test"],
+            "product_id": ["A", "B", "A", "B", "C", "A"],
+            "esci_label": ["E", "C", "S", "I", "E", "E"],
         }
     ).write_parquet(tmp_path / "shopping_queries_dataset_examples.parquet")
     return tmp_path
@@ -45,6 +45,7 @@ def test_load_japanese_catalog_and_large_judgments(esci_dir: Path) -> None:
         (1, "A", "E"),
         (1, "B", "C"),
         (2, "A", "S"),
+        (2, "B", "I"),
     ]
 
 
@@ -52,6 +53,7 @@ def test_load_japanese_catalog_and_large_judgments(esci_dir: Path) -> None:
     ("column", "value", "error"),
     [
         ("split", "test", "Inconsistent"),
+        ("large_version", None, "large_version"),
         ("query", "別の検索語", "Inconsistent"),
         ("product_id", "A", "Duplicate query_id"),
         ("product_id", "missing", "unknown Japanese product_id"),

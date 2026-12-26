@@ -36,10 +36,13 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
     )
     examples = (
         pl.scan_parquet(root / "shopping_queries_dataset_examples.parquet")
-        .filter((pl.col("product_locale") == "jp") & (pl.col("large_version") == 1))
-        .select("query_id", "query", "split", "product_id", "esci_label")
+        .filter(pl.col("product_locale") == "jp")
+        .select("large_version", "query_id", "query", "split", "product_id", "esci_label")
         .collect()
     )
+    if not examples["large_version"].is_in([0, 1]).fill_null(False).all():
+        raise ValueError("Expected large_version to be 0 or 1")
+    examples = examples.filter(pl.col("large_version") == 1).drop("large_version")
     queries = examples.select("query_id", "query", "split").unique(maintain_order=True)
     judgments = examples.select("query_id", "product_id", "esci_label")
 
