@@ -25,6 +25,7 @@ libs/ml_sandbox_libs/
 ├── pyproject.toml
 ├── src/ml_sandbox_libs/
 │   ├── data/
+│   │   ├── amazon_esci_dataset/
 │   │   └── amazon_reviews_dataset/
 │   ├── models/
 │   │   ├── base/
@@ -140,6 +141,35 @@ loss 関連の protocol と実装を提供します。
 - その他共通 helper
 
 ## 利用例
+
+### Amazon ESCI 日本語版の検索データを読む
+
+[Amazon の公式配布先](https://github.com/amazon-science/esci-data/tree/main/shopping_queries_dataset) で次の 2 ファイルをそれぞれ開き、**Download raw file** から同じディレクトリに保存します。
+Git LFS のポインタではなく Parquet 本体を使用します。
+
+- `shopping_queries_dataset_products.parquet`（約 1.11 GB）
+- `shopping_queries_dataset_examples.parquet`（約 51 MB）
+
+商品一覧には日本向けの全商品を保持します。クエリと判定は日本向けの大規模版（`large_version=1`）を使用し、公式の train/test 分割を保持します。
+
+```python
+import polars as pl
+
+from ml_sandbox_libs.data.amazon_esci_dataset import load_amazon_esci
+
+tables = load_amazon_esci("/path/to/shopping_queries_dataset")
+print(tables.products.height)  # 339059
+
+vacuum = (
+    tables.queries.filter(pl.col("query_id") == 127113)
+    .join(tables.judgments, on="query_id")
+    .join(tables.products, on="product_id")
+)
+print(vacuum.select("query", "product_title", "esci_label"))
+print(vacuum.group_by("esci_label").len())  # 掃除機 38 件（E 24、S 8、C 4、I 2）
+```
+
+候補生成には `products` と `queries` を独立に使います。`judgments` は判定済みペアだけを含み、未判定と I（無関係）を区別できます。
 
 ### Amazon Reviews の sequential recommendation 用 DataModule を使う
 
