@@ -50,6 +50,11 @@ def test_exact_pairs_preserve_judgment_order_and_query_split(tables: AmazonESCIT
         test[1]
 
 
+def test_reject_unknown_split(tables: AmazonESCITables) -> None:
+    with pytest.raises(ValueError, match="split"):
+        AmazonESCIBiEncoderDataset(tables, split="validation")  # ty: ignore[invalid-argument-type]
+
+
 def test_default_dataloader_keeps_ids_and_texts_aligned(tables: AmazonESCITables) -> None:
     dataset = AmazonESCIBiEncoderDataset(tables, split="train")
     first, last = DataLoader(dataset, batch_size=2, shuffle=False, num_workers=0)
