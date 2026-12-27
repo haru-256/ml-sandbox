@@ -15,6 +15,7 @@ def esci_dir(tmp_path: Path) -> Path:
             "product_locale": ["jp", "jp", "jp", "us"],
             "product_id": ["A", "B", "C", "A"],
             "product_title": ["掃除機", "ブラシ", "未判定の商品", "Vacuum"],
+            "product_description": ["コードレス式", None, None, "Cordless"],
         }
     ).write_parquet(tmp_path / "shopping_queries_dataset_products.parquet")
     pl.DataFrame(
@@ -35,9 +36,9 @@ def test_load_japanese_catalog_and_large_judgments(esci_dir: Path) -> None:
     tables = load_amazon_esci(esci_dir)
 
     assert tables.products.sort("product_id").rows() == [
-        ("A", "掃除機"),
-        ("B", "ブラシ"),
-        ("C", "未判定の商品"),
+        ("A", "掃除機", "コードレス式"),
+        ("B", "ブラシ", None),
+        ("C", "未判定の商品", None),
     ]
     assert tables.queries.sort("query_id").rows() == [
         (1, "掃除機", "train"),
@@ -72,6 +73,17 @@ def test_reject_invalid_judgment(
     examples.write_parquet(path)
 
     with pytest.raises(ValueError, match=error):
+        load_amazon_esci(esci_dir)
+
+
+@pytest.mark.parametrize("column", ["product_id", "product_title"])
+def test_reject_missing_required_product_field(esci_dir: Path, column: str) -> None:
+    path = esci_dir / "shopping_queries_dataset_products.parquet"
+    products = pl.read_parquet(path)
+    products[0, column] = None
+    products.write_parquet(path)
+
+    with pytest.raises(ValueError, match="null"):
         load_amazon_esci(esci_dir)
 
 

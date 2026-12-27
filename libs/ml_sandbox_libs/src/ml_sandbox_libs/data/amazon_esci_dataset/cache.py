@@ -10,7 +10,7 @@ from .common import AmazonESCITables, load_amazon_esci
 from .download import ESCI_REVISION, download_amazon_esci
 
 # Increment when the output schema or preprocessing changes.
-_CACHE_VERSION = "v1"
+_CACHE_VERSION = "v2"
 
 
 def prepare_amazon_esci(data_dir: str | Path, *, refresh: bool = False) -> AmazonESCITables:

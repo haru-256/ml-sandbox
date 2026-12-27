@@ -20,7 +20,8 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
         data_dir: Directory containing the official examples and products Parquet files.
 
     Returns:
-        All Japanese product titles, distinct queries and their splits, and labeled query-product pairs.
+        Japanese products with titles and nullable descriptions, distinct queries and their
+        splits, and labeled query-product pairs.
 
     Raises:
         FileNotFoundError: A required Parquet file is missing.
@@ -31,7 +32,7 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
     products = (
         pl.scan_parquet(root / "shopping_queries_dataset_products.parquet")
         .filter(pl.col("product_locale") == "jp")
-        .select("product_id", "product_title")
+        .select("product_id", "product_title", "product_description")
         .collect()
     )
     examples = (
@@ -48,7 +49,8 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
 
     if products.is_empty() or examples.is_empty():
         raise ValueError("Expected Japanese products and large-version examples")
-    if any(products.null_count().row(0)) or any(examples.null_count().row(0)):
+    required_products = products.select("product_id", "product_title")
+    if any(required_products.null_count().row(0)) or any(examples.null_count().row(0)):
         raise ValueError("Required Amazon ESCI fields must not be null")
     if products["product_id"].n_unique() != products.height:
         raise ValueError("Duplicate Japanese product_id")
