@@ -114,16 +114,25 @@ def test_refresh_replaces_cache_only_after_success(esci_dir: Path, mocker: Mocke
     assert cache.prepare_amazon_esci(esci_dir).products.equals(refreshed.products)
 
 
-@pytest.mark.parametrize("damage", ["truncated", "missing_table"])
+@pytest.mark.parametrize(
+    "damage", ["truncated", "missing_table", "encryption_flag", "compression_method"]
+)
 def test_rebuild_invalid_cache(esci_dir: Path, mocker: MockerFixture, damage: str) -> None:
     download = mocker.patch.object(cache, "download_amazon_esci", return_value=esci_dir)
     original = cache.prepare_amazon_esci(esci_dir)
     archive = next(esci_dir.rglob("*.zip"))
     if damage == "truncated":
         archive.write_bytes(b"broken")
-    else:
+    elif damage == "missing_table":
         with ZipFile(archive, "w") as partial:
             partial.writestr("other", b"")
+    else:
+        data = bytearray(archive.read_bytes())
+        directory = data.index(b"PK\x01\x02")
+        # The ZIP central directory stores general-purpose flags at +8 and compression at +10.
+        offset = 8 if damage == "encryption_flag" else 10
+        data[directory + offset] ^= 1
+        archive.write_bytes(data)
 
     assert cache.prepare_amazon_esci(esci_dir).judgments.equals(original.judgments)
     assert cache.prepare_amazon_esci(esci_dir).queries.equals(original.queries)

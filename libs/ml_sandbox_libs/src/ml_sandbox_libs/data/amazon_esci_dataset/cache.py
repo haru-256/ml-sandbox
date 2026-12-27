@@ -1,7 +1,7 @@
 from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZIP_STORED, BadZipFile, ZipFile
 
 import polars as pl
 from loguru import logger
@@ -34,6 +34,12 @@ def prepare_amazon_esci(data_dir: str | Path, *, refresh: bool = False) -> Amazo
     if not refresh and cache.is_file():
         try:
             with ZipFile(cache) as archive:
+                # Corrupted header flags can make zipfile request a password or codec.
+                if any(
+                    entry.flag_bits & 1 or entry.compress_type != ZIP_STORED
+                    for entry in archive.infolist()
+                ):
+                    raise BadZipFile("Expected unencrypted, stored Parquet files")
                 return AmazonESCITables(
                     products=pl.read_parquet(archive.read("products.parquet")),
                     queries=pl.read_parquet(archive.read("queries.parquet")),
