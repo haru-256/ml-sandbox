@@ -115,7 +115,15 @@ def test_refresh_replaces_cache_only_after_success(esci_dir: Path, mocker: Mocke
 
 
 @pytest.mark.parametrize(
-    "damage", ["truncated", "missing_table", "encryption_flag", "compression_method"]
+    "damage",
+    [
+        "truncated",
+        "missing_table",
+        "encryption_flag",
+        "patched_data",
+        "compression_method",
+        "invalid_offset",
+    ],
 )
 def test_rebuild_invalid_cache(esci_dir: Path, mocker: MockerFixture, damage: str) -> None:
     download = mocker.patch.object(cache, "download_amazon_esci", return_value=esci_dir)
@@ -129,9 +137,14 @@ def test_rebuild_invalid_cache(esci_dir: Path, mocker: MockerFixture, damage: st
     else:
         data = bytearray(archive.read_bytes())
         directory = data.index(b"PK\x01\x02")
-        # The ZIP central directory stores general-purpose flags at +8 and compression at +10.
-        offset = 8 if damage == "encryption_flag" else 10
-        data[directory + offset] ^= 1
+        # Central directory flags, compression method and local header offset.
+        offset, mask = {
+            "encryption_flag": (8, 1),
+            "patched_data": (8, 32),
+            "compression_method": (10, 1),
+            "invalid_offset": (45, 128),
+        }[damage]
+        data[directory + offset] ^= mask
         archive.write_bytes(data)
 
     assert cache.prepare_amazon_esci(esci_dir).judgments.equals(original.judgments)

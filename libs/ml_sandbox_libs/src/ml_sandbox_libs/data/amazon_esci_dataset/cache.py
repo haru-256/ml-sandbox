@@ -34,9 +34,9 @@ def prepare_amazon_esci(data_dir: str | Path, *, refresh: bool = False) -> Amazo
     if not refresh and cache.is_file():
         try:
             with ZipFile(cache) as archive:
-                # Corrupted header flags can make zipfile request a password or codec.
+                # Our writer uses ASCII names and stored entries with no ZIP flags.
                 if any(
-                    entry.flag_bits & 1 or entry.compress_type != ZIP_STORED
+                    entry.flag_bits or entry.compress_type != ZIP_STORED
                     for entry in archive.infolist()
                 ):
                     raise BadZipFile("Expected unencrypted, stored Parquet files")
@@ -45,7 +45,15 @@ def prepare_amazon_esci(data_dir: str | Path, *, refresh: bool = False) -> Amazo
                     queries=pl.read_parquet(archive.read("queries.parquet")),
                     judgments=pl.read_parquet(archive.read("judgments.parquet")),
                 )
-        except (BadZipFile, KeyError, pl.exceptions.PolarsError) as error:
+        # Invalid ZIP offsets can also trigger seek errors while reading an entry.
+        except (
+            BadZipFile,
+            KeyError,
+            OSError,
+            ValueError,
+            NotImplementedError,
+            pl.exceptions.PolarsError,
+        ) as error:
             logger.warning("Rebuilding unreadable ESCI cache {}: {}", cache, error)
 
     tables = load_amazon_esci(download_amazon_esci(root))
