@@ -25,6 +25,7 @@ libs/ml_sandbox_libs/
 ├── pyproject.toml
 ├── src/ml_sandbox_libs/
 │   ├── data/
+│   │   ├── amazon_esci_dataset/
 │   │   └── amazon_reviews_dataset/
 │   ├── models/
 │   │   ├── base/
@@ -140,6 +141,41 @@ loss 関連の protocol と実装を提供します。
 - その他共通 helper
 
 ## 利用例
+
+### Amazon ESCI 日本語版の検索データを読む
+
+`prepare_amazon_esci` は初回に [Amazon の公式配布先](https://github.com/amazon-science/esci-data/tree/7916cdf6ab75a462e77f20ab40428a10923998d5/shopping_queries_dataset) から次の 2 ファイルを元の形式で保存します。
+指定先に SHA-256 が一致するファイルがあれば、そのファイルの取得をスキップします。一致しない場合は再取得し、検証に成功してから置き換えます。
+
+- `shopping_queries_dataset_products.parquet`（約 1.11 GB）
+- `shopping_queries_dataset_examples.parquet`（約 51 MB）
+
+商品一覧には日本向けの全商品を保持します。クエリと判定は日本向けの大規模版（`large_version=1`）を使用し、公式の train/test 分割を保持します。
+商品 ID と商品名は必須です。商品説明（`product_description`）とブランド（`product_brand`）は欠損を `null` のまま保持します。
+加工後の 3 表はそれぞれ Parquet に変換し、指定先の `processed/<公式リビジョン>/jp/large/v3.zip`（約 56 MB）にまとめて保存します。
+ブランドを含まない旧キャッシュのみがある場合は、初回に公式ファイルから v3 を作成します。
+次回からはこのキャッシュを直接読み込めるため、生データを削除しても利用できます。
+再加工する場合は `prepare_amazon_esci(data_dir, refresh=True)` を使います。キャッシュが破損した場合も再加工し、必要な生データが欠けていれば取得します。
+
+```python
+import polars as pl
+
+from ml_sandbox_libs.data.amazon_esci_dataset.cache import prepare_amazon_esci
+
+data_dir = "data/amazon_esci"
+tables = prepare_amazon_esci(data_dir)
+print(tables.products.height)  # 339059
+
+vacuum = (
+    tables.queries.filter(pl.col("query_id") == 127113)
+    .join(tables.judgments, on="query_id")
+    .join(tables.products, on="product_id")
+)
+print(vacuum.select("query", "product_title", "product_brand", "product_description", "esci_label"))
+print(vacuum.group_by("esci_label").len())  # 掃除機 38 件（E 24、S 8、C 4、I 2）
+```
+
+候補生成には `products` と `queries` を独立に使います。`judgments` は判定済みペアだけを含み、未判定と I（無関係）を区別できます。
 
 ### Amazon Reviews の sequential recommendation 用 DataModule を使う
 
