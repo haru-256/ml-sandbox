@@ -1,9 +1,11 @@
 from pathlib import Path
+from zipfile import ZipFile
 
 import polars as pl
 import pytest
+from pytest_mock import MockerFixture
 
-from ml_sandbox_libs.data.amazon_esci_dataset import load_amazon_esci
+from ml_sandbox_libs.data.amazon_esci_dataset import cache, load_amazon_esci
 
 
 @pytest.fixture
@@ -80,3 +82,49 @@ def test_reject_duplicate_japanese_product(esci_dir: Path) -> None:
 
     with pytest.raises(ValueError, match="Duplicate Japanese product_id"):
         load_amazon_esci(esci_dir)
+
+
+def test_cache_reuse_without_originals(esci_dir: Path, mocker: MockerFixture) -> None:
+    download = mocker.patch.object(cache, "download_amazon_esci", return_value=esci_dir)
+    original = cache.prepare_amazon_esci(esci_dir)
+    for path in esci_dir.glob("*.parquet"):
+        path.unlink()
+
+    loaded = cache.prepare_amazon_esci(esci_dir)
+    download.assert_called_once_with(esci_dir)
+    assert loaded.products.equals(original.products)
+    assert loaded.queries.equals(original.queries)
+    assert loaded.judgments.equals(original.judgments)
+
+
+def test_refresh_replaces_cache_only_after_success(esci_dir: Path, mocker: MockerFixture) -> None:
+    mocker.patch.object(cache, "download_amazon_esci", return_value=esci_dir)
+    original = cache.prepare_amazon_esci(esci_dir)
+    products = esci_dir / "shopping_queries_dataset_products.parquet"
+    pl.read_parquet(products).with_columns(product_title=pl.lit("更新済み")).write_parquet(products)
+
+    write = mocker.patch.object(pl.DataFrame, "write_parquet", side_effect=OSError("disk full"))
+    with pytest.raises(OSError, match="disk full"):
+        cache.prepare_amazon_esci(esci_dir, refresh=True)
+    mocker.stop(write)
+    assert cache.prepare_amazon_esci(esci_dir).products.equals(original.products)
+
+    refreshed = cache.prepare_amazon_esci(esci_dir, refresh=True)
+    assert refreshed.products["product_title"].to_list() == ["更新済み"] * 3
+    assert cache.prepare_amazon_esci(esci_dir).products.equals(refreshed.products)
+
+
+@pytest.mark.parametrize("damage", ["truncated", "missing_table"])
+def test_rebuild_invalid_cache(esci_dir: Path, mocker: MockerFixture, damage: str) -> None:
+    download = mocker.patch.object(cache, "download_amazon_esci", return_value=esci_dir)
+    original = cache.prepare_amazon_esci(esci_dir)
+    archive = next(esci_dir.rglob("*.zip"))
+    if damage == "truncated":
+        archive.write_bytes(b"broken")
+    else:
+        with ZipFile(archive, "w") as partial:
+            partial.writestr("other", b"")
+
+    assert cache.prepare_amazon_esci(esci_dir).judgments.equals(original.judgments)
+    assert cache.prepare_amazon_esci(esci_dir).queries.equals(original.queries)
+    assert download.call_count == 2
