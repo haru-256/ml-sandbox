@@ -171,6 +171,26 @@ print(vacuum.group_by("esci_label").len())  # 掃除機 38 件（E 24、S 8、C 
 
 候補生成には `products` と `queries` を独立に使います。`judgments` は判定済みペアだけを含み、未判定と I（無関係）を区別できます。
 
+### Amazon ESCI の正例を Bi-Encoder 用にバッチ化する
+
+公式 split を指定して、E（Exact）の検索語と商品名を 1 ペアずつ取り出します。同じ検索語に正解商品が複数ある場合も、各ペアを保持します。
+
+```python
+from torch.utils.data import DataLoader
+
+from ml_sandbox_libs.data.amazon_esci_dataset import AmazonESCIBiEncoderDataset, load_amazon_esci
+
+tables = load_amazon_esci("/path/to/shopping_queries_dataset")
+dataset = AmazonESCIBiEncoderDataset(tables, split="train")
+loader = DataLoader(dataset, batch_size=4, shuffle=False, num_workers=0)
+batch = next(iter(loader))
+print(batch.query_id, batch.query)
+print(batch.product_id, batch.product_title)
+```
+
+標準の DataLoader では、バッチの `query_id` は整数の Tensor、残りの 3 項目は文字列の並びになります。検索語と商品名を別々にトークナイズできます。
+上の例では確認用に判定の入力順を保ちます。学習でバッチ内負例を使う場合、同じクエリの別の正解商品もバッチに入り得るため、負例から除外してください。
+
 ### Amazon Reviews の sequential recommendation 用 DataModule を使う
 
 ```python
