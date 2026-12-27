@@ -144,8 +144,8 @@ loss 関連の protocol と実装を提供します。
 
 ### Amazon ESCI 日本語版の検索データを読む
 
-[Amazon の公式配布先](https://github.com/amazon-science/esci-data/tree/main/shopping_queries_dataset) で次の 2 ファイルをそれぞれ開き、**Download raw file** から同じディレクトリに保存します。
-Git LFS のポインタではなく Parquet 本体を使用します。
+`download_amazon_esci` は [Amazon の公式配布先](https://github.com/amazon-science/esci-data/tree/7916cdf6ab75a462e77f20ab40428a10923998d5/shopping_queries_dataset) から次の 2 ファイルを元の形式で保存します。
+指定先に SHA-256 が一致するファイルがあれば、そのファイルの取得をスキップします。一致しない場合は再取得し、検証に成功してから置き換えます。
 
 - `shopping_queries_dataset_products.parquet`（約 1.11 GB）
 - `shopping_queries_dataset_examples.parquet`（約 51 MB）
@@ -156,8 +156,10 @@ Git LFS のポインタではなく Parquet 本体を使用します。
 import polars as pl
 
 from ml_sandbox_libs.data.amazon_esci_dataset import load_amazon_esci
+from ml_sandbox_libs.data.amazon_esci_dataset.download import download_amazon_esci
 
-tables = load_amazon_esci("/path/to/shopping_queries_dataset")
+data_dir = download_amazon_esci("data/amazon_esci")
+tables = load_amazon_esci(data_dir)
 print(tables.products.height)  # 339059
 
 vacuum = (
