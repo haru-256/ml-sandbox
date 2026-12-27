@@ -1,4 +1,5 @@
 import hashlib
+from http.client import IncompleteRead
 from io import BytesIO
 from pathlib import Path
 
@@ -44,3 +45,29 @@ def test_bad_download_preserves_local_copy(tmp_path: Path, mocker: MockerFixture
 
     assert list(tmp_path.iterdir()) == [existing]
     assert existing.read_bytes() == b"old"
+
+
+def test_interrupted_download_keeps_completed_file_for_retry(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    mocker.patch.object(
+        download,
+        "_FILES",
+        {
+            "first.parquet": hashlib.sha256(b"first").hexdigest(),
+            "second.parquet": hashlib.sha256(b"second").hexdigest(),
+        },
+    )
+    interrupted = mocker.MagicMock()
+    interrupted.__enter__.return_value.read.side_effect = [b"partial", IncompleteRead(b"")]
+    fetch = mocker.patch.object(
+        download, "urlopen", side_effect=[BytesIO(b"first"), interrupted, BytesIO(b"second")]
+    )
+
+    with pytest.raises(IncompleteRead):
+        download.download_amazon_esci(tmp_path)
+
+    assert list(tmp_path.iterdir()) == [tmp_path / "first.parquet"]
+    download.download_amazon_esci(tmp_path)
+    assert fetch.call_count == 3
+    assert (tmp_path / "second.parquet").read_bytes() == b"second"

@@ -24,6 +24,7 @@ def download_amazon_esci(data_dir: str | Path) -> Path:
 
     Raises:
         OSError: A network or filesystem operation failed.
+        http.client.HTTPException: The server returned an invalid or incomplete response.
         ValueError: A downloaded file does not match the pinned Git LFS SHA-256.
     """
     root = Path(data_dir)
