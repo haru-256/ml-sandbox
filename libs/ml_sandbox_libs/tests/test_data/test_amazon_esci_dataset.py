@@ -16,6 +16,7 @@ def esci_dir(tmp_path: Path) -> Path:
             "product_id": ["A", "B", "C", "A"],
             "product_title": ["掃除機", "ブラシ", "未判定の商品", "Vacuum"],
             "product_description": ["コードレス式", None, None, "Cordless"],
+            "product_brand": [None, "ブラシ工房", None, "US Brand"],
         }
     ).write_parquet(tmp_path / "shopping_queries_dataset_products.parquet")
     pl.DataFrame(
@@ -36,9 +37,9 @@ def test_load_japanese_catalog_and_large_judgments(esci_dir: Path) -> None:
     tables = load_amazon_esci(esci_dir)
 
     assert tables.products.sort("product_id").rows() == [
-        ("A", "掃除機", "コードレス式"),
-        ("B", "ブラシ", None),
-        ("C", "未判定の商品", None),
+        ("A", "掃除機", "コードレス式", None),
+        ("B", "ブラシ", None, "ブラシ工房"),
+        ("C", "未判定の商品", None, None),
     ]
     assert tables.queries.sort("query_id").rows() == [
         (1, "掃除機", "train"),

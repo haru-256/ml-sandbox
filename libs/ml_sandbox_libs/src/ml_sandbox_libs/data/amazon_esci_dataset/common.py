@@ -20,7 +20,7 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
         data_dir: Directory containing the official examples and products Parquet files.
 
     Returns:
-        Japanese products with titles and nullable descriptions, distinct queries and their
+        Japanese products with titles and nullable descriptions and brands, distinct queries and their
         splits, and labeled query-product pairs.
 
     Raises:
@@ -32,7 +32,7 @@ def load_amazon_esci(data_dir: str | Path) -> AmazonESCITables:
     products = (
         pl.scan_parquet(root / "shopping_queries_dataset_products.parquet")
         .filter(pl.col("product_locale") == "jp")
-        .select("product_id", "product_title", "product_description")
+        .select("product_id", "product_title", "product_description", "product_brand")
         .collect()
     )
     examples = (

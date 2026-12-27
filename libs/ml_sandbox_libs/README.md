@@ -151,9 +151,9 @@ loss 関連の protocol と実装を提供します。
 - `shopping_queries_dataset_examples.parquet`（約 51 MB）
 
 商品一覧には日本向けの全商品を保持します。クエリと判定は日本向けの大規模版（`large_version=1`）を使用し、公式の train/test 分割を保持します。
-商品 ID と商品名は必須です。商品説明（`product_description`）は欠損を `null` のまま保持します。
-加工後の 3 表はそれぞれ Parquet に変換し、指定先の `processed/<公式リビジョン>/jp/large/v2.zip`（約 55 MB）にまとめて保存します。
-商品説明を含まない v1 のキャッシュのみがある場合は、初回に公式ファイルから v2 を作成します。
+商品 ID と商品名は必須です。商品説明（`product_description`）とブランド（`product_brand`）は欠損を `null` のまま保持します。
+加工後の 3 表はそれぞれ Parquet に変換し、指定先の `processed/<公式リビジョン>/jp/large/v3.zip`（約 56 MB）にまとめて保存します。
+ブランドを含まない旧キャッシュのみがある場合は、初回に公式ファイルから v3 を作成します。
 次回からはこのキャッシュを直接読み込めるため、生データを削除しても利用できます。
 再加工する場合は `prepare_amazon_esci(data_dir, refresh=True)` を使います。キャッシュが破損した場合も再加工し、必要な生データが欠けていれば取得します。
 
@@ -171,7 +171,7 @@ vacuum = (
     .join(tables.judgments, on="query_id")
     .join(tables.products, on="product_id")
 )
-print(vacuum.select("query", "product_title", "product_description", "esci_label"))
+print(vacuum.select("query", "product_title", "product_brand", "product_description", "esci_label"))
 print(vacuum.group_by("esci_label").len())  # 掃除機 38 件（E 24、S 8、C 4、I 2）
 ```
 
